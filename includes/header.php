@@ -18,6 +18,16 @@ $role = $currentUser['role_name'] ?? 'Guest';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <script>
+        (function() {
+            try {
+                var saved = localStorage.getItem('edusync_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = saved || (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
     <title><?= htmlspecialchars($pageTitle) ?></title>
     
     <!-- Meta SEO & PWA Manifest -->
@@ -31,10 +41,10 @@ $role = $currentUser['role_name'] ?? 'Guest';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Custom Design Tokens & Dashboard Styles -->
-    <link rel="stylesheet" href="/edu/assets/css/style.css">
-    <link rel="stylesheet" href="/edu/assets/css/dashboard.css">
-    <link rel="stylesheet" href="/edu/assets/css/responsive.css">
-    <link rel="stylesheet" href="/edu/assets/css/timetable-grid.css">
+    <link rel="stylesheet" href="/edu/assets/css/style.css?v=20261206b">
+    <link rel="stylesheet" href="/edu/assets/css/dashboard.css?v=20261206b">
+    <link rel="stylesheet" href="/edu/assets/css/responsive.css?v=20261206b">
+    <link rel="stylesheet" href="/edu/assets/css/timetable-grid.css?v=20261206b">
 
     <!-- Third Party Core Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>

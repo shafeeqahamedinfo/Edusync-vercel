@@ -19,12 +19,12 @@ function isActiveLink(string $dir, string $page, string $currentDir, string $cur
         <div class="brand-icon">
             <i class="bi bi-mortarboard-fill"></i>
         </div>
-        <div class="brand-text">
+        <div class="brand-text" style="min-width:0; flex:1;">
             <h4>EduSync</h4>
             <span><?= htmlspecialchars($role) ?> Portal</span>
         </div>
-        <button type="button" class="btn btn-sm text-white-50 ms-auto d-lg-none sidebar-close-btn" aria-label="Close Navigation Menu">
-            <i class="bi bi-x-lg fs-5"></i>
+        <button type="button" class="btn btn-sm text-white d-lg-none sidebar-close-btn flex-shrink-0" aria-label="Close Navigation Menu" style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.12);border-radius:8px;border:none;">
+            <i class="bi bi-x-lg"></i>
         </button>
     </div>
 

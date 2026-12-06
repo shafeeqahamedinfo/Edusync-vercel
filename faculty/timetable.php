@@ -72,9 +72,14 @@ $totalTeachingPeriods = count($facultyClasses);
 }
 .fac-grid-table {
     width: 100%;
+    min-width: 1050px;
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
+}
+.fac-grid-table thead th:not(.fac-period-col),
+.fac-grid-table tbody td:not(.fac-period-label) {
+    min-width: 150px;
 }
 .fac-grid-table thead th {
     background: #1e293b;

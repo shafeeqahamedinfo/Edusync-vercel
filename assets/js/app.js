@@ -98,6 +98,61 @@ document.addEventListener('DOMContentLoaded', function() {
     const toggleBtn = document.querySelector('.sidebar-toggle-btn');
     const closeBtn = document.querySelector('.sidebar-close-btn');
     const desktopToggle = document.querySelector('.sidebar-desktop-toggle');
+    const mobileMoreBtn = document.getElementById('mobileMoreBtn');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeToggleIcon = document.getElementById('themeToggleIcon');
+
+    // Light / Dark Theme Toggle
+    function syncThemeIcon() {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        if (themeToggleIcon) {
+            themeToggleIcon.className = current === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars';
+        }
+        const lbl = document.getElementById('mobileSheetThemeLabel');
+        if (lbl) lbl.textContent = current === 'dark' ? 'Dark' : 'Light';
+    }
+    function toggleAppTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('edusync_theme', next); } catch (e) {}
+        syncThemeIcon();
+    }
+    syncThemeIcon();
+    if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleAppTheme);
+    const mobileSheetThemeBtn = document.getElementById('mobileSheetThemeBtn');
+    if (mobileSheetThemeBtn) mobileSheetThemeBtn.addEventListener('click', toggleAppTheme);
+
+    const mobileSheetDrawerBtn = document.getElementById('mobileSheetDrawerBtn');
+    if (mobileSheetDrawerBtn) mobileSheetDrawerBtn.addEventListener('click', () => setTimeout(openMobileDrawer, 180));
+
+    // Quick Filter inside Mobile Apps Modal
+    const appSearch = document.getElementById('mobileAppSearch');
+    if (appSearch) {
+        appSearch.addEventListener('input', () => {
+            const q = appSearch.value.trim().toLowerCase();
+            document.querySelectorAll('#mobileAppsGrid .app-tile-col').forEach(col => {
+                col.style.display = col.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+    }
+
+    // Floating Scroll-to-Top Button on Mobile
+    const scrollTopBtn = document.getElementById('mobileScrollTopBtn');
+    if (scrollTopBtn) {
+        window.addEventListener('scroll', () => {
+            scrollTopBtn.classList.toggle('visible', window.scrollY > 260);
+        }, { passive: true });
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    function openMobileDrawer() {
+        if (sidebar) sidebar.classList.add('show-sidebar');
+        const bd = document.querySelector('.sidebar-backdrop');
+        if (bd) bd.classList.add('active');
+    }
 
     function closeMobileDrawer() {
         if (sidebar) sidebar.classList.remove('show-sidebar');
@@ -105,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (bd) bd.classList.remove('active');
     }
 
-    if (sidebar && toggleBtn) {
+    if (sidebar && (toggleBtn || mobileMoreBtn)) {
         let backdrop = document.querySelector('.sidebar-backdrop');
         if (!backdrop) {
             backdrop = document.createElement('div');
@@ -113,13 +168,25 @@ document.addEventListener('DOMContentLoaded', function() {
             document.body.appendChild(backdrop);
         }
 
-        toggleBtn.addEventListener('click', function() {
-            sidebar.classList.toggle('show-sidebar');
-            backdrop.classList.toggle('active');
-        });
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                if (sidebar.classList.contains('show-sidebar')) closeMobileDrawer();
+                else openMobileDrawer();
+            });
+        }
+        if (mobileMoreBtn) {
+            mobileMoreBtn.addEventListener('click', openMobileDrawer);
+        }
 
         backdrop.addEventListener('click', closeMobileDrawer);
         if (closeBtn) closeBtn.addEventListener('click', closeMobileDrawer);
+
+        // Swipe left to close mobile sidebar
+        let touchStartX = 0;
+        sidebar.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        sidebar.addEventListener('touchend', (e) => {
+            if (e.changedTouches[0].screenX - touchStartX < -60) closeMobileDrawer();
+        }, { passive: true });
 
         // Close drawer after navigation on mobile/tablet
         sidebar.querySelectorAll('.nav-link').forEach(link => {

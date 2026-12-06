@@ -50,10 +50,11 @@ class ClassroomActivityMonitor {
         this._onFullscreenChange = this.handleFullscreenChange.bind(this);
         this._onOnline = this.handleOnline.bind(this);
         this._onOffline = this.handleOffline.bind(this);
+        this._removeDesktopFullscreenListener = null;
     }
 
     /**
-     * Detect device category, browser name, and Web Fullscreen API support.
+     * Detect device category, browser name, and fullscreen support.
      */
     static detectCapabilities() {
         const ua = navigator.userAgent || '';
@@ -85,9 +86,15 @@ class ClassroomActivityMonitor {
         const docEl = document.documentElement;
         const canRequest = !!(docEl && (docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen));
         const fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.mozFullScreenEnabled || document.msFullscreenEnabled);
+        const desktopFullscreen = window.eduSyncDesktop && window.eduSyncDesktop.fullscreen;
+        const desktopFullscreenSupported = !!(
+            desktopFullscreen &&
+            typeof desktopFullscreen.isActive === 'function' &&
+            typeof desktopFullscreen.setActive === 'function'
+        );
         const isIOS = (deviceType === 'iPhone' || deviceType === 'iPad');
         // iPhone Safari does not support documentElement.requestFullscreen()
-        const fullscreenSupported = !!(canRequest && fsEnabled && deviceType !== 'iPhone');
+        const fullscreenSupported = desktopFullscreenSupported || !!(canRequest && fsEnabled && deviceType !== 'iPhone');
 
         return {
             deviceType,
@@ -95,15 +102,28 @@ class ClassroomActivityMonitor {
             isMobileOrTablet: (deviceType !== 'Desktop' && deviceType !== 'Laptop'),
             isIOS,
             fullscreenSupported,
+            desktopFullscreenSupported,
             visibilitySupported: typeof document.visibilityState !== 'undefined'
         };
     }
 
     static isCurrentlyFullscreen() {
-        return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+        const desktopFullscreen = window.eduSyncDesktop && window.eduSyncDesktop.fullscreen;
+        return !!(
+            document.fullscreenElement ||
+            document.webkitFullscreenElement ||
+            document.mozFullScreenElement ||
+            document.msFullscreenElement ||
+            (desktopFullscreen && desktopFullscreen.isActive())
+        );
     }
 
     static async requestElementFullscreen(element) {
+        const desktopFullscreen = window.eduSyncDesktop && window.eduSyncDesktop.fullscreen;
+        if (desktopFullscreen && typeof desktopFullscreen.setActive === 'function') {
+            return !!(await desktopFullscreen.setActive(true));
+        }
+
         const el = element || document.documentElement;
         if (!el) return false;
         try {
@@ -167,6 +187,10 @@ class ClassroomActivityMonitor {
         window.addEventListener('pageshow', this._onPageShow);
         document.addEventListener('fullscreenchange', this._onFullscreenChange);
         document.addEventListener('webkitfullscreenchange', this._onFullscreenChange);
+        const desktopFullscreen = window.eduSyncDesktop && window.eduSyncDesktop.fullscreen;
+        if (desktopFullscreen && typeof desktopFullscreen.onChange === 'function') {
+            this._removeDesktopFullscreenListener = desktopFullscreen.onChange(this._onFullscreenChange);
+        }
         window.addEventListener('online', this._onOnline);
         window.addEventListener('offline', this._onOffline);
 
@@ -186,6 +210,10 @@ class ClassroomActivityMonitor {
         window.removeEventListener('pageshow', this._onPageShow);
         document.removeEventListener('fullscreenchange', this._onFullscreenChange);
         document.removeEventListener('webkitfullscreenchange', this._onFullscreenChange);
+        if (this._removeDesktopFullscreenListener) {
+            this._removeDesktopFullscreenListener();
+            this._removeDesktopFullscreenListener = null;
+        }
         window.removeEventListener('online', this._onOnline);
         window.removeEventListener('offline', this._onOffline);
         clearInterval(this.heartbeatTimer);

@@ -52,39 +52,47 @@ $studentActiveBooking = $bkStmt->fetch();
 ?>
 
 <!-- Header with Profile Summary -->
-<div class="card card-custom p-4 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-        <div class="d-flex align-items-center gap-3">
-            <div class="avatar-circle" style="width:58px; height:58px; font-size:1.5rem; background:#4f46e5; color:#fff;">
+<div class="card card-custom p-3 p-md-4 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div class="d-flex align-items-center gap-3 w-100">
+            <div class="avatar-circle flex-shrink-0" style="width:54px; height:54px; font-size:1.4rem; background:#4f46e5; color:#fff;">
                 <?= strtoupper(substr($user['profile']['name'] ?? 'S', 0, 1)) ?>
             </div>
-            <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <h3 class="fw-bold text-dark mb-0"><?= htmlspecialchars($user['profile']['name'] ?? 'Student') ?></h3>
+            <div class="min-w-0 flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h4 class="fw-bold text-dark mb-0"><?= htmlspecialchars($user['profile']['name'] ?? 'Student') ?></h4>
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono">Student</span>
                     <span class="badge bg-light text-dark border font-mono" id="profileSemester">Semester 5</span>
                 </div>
                 <div class="text-muted small">
                     <span class="font-mono fw-semibold text-dark"><?= htmlspecialchars($user['profile']['register_number'] ?? '') ?></span>
-                    &bull; <?= htmlspecialchars($user['profile']['department_name'] ?? '') ?> 
+                    &bull; <?= htmlspecialchars($user['profile']['department_name'] ?? '') ?>
                     &bull; Section <span class="badge bg-light text-dark border"><?= htmlspecialchars($user['profile']['section_name'] ?? '') ?></span>
                 </div>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
-            <a href="/edu/student/performance.php" class="btn btn-primary btn-sm py-2 px-3 shadow-sm">
-                <i class="bi bi-speedometer2 me-1"></i>Performance Dossier
-            </a>
-            <a href="/edu/student/scan-attendance.php" class="btn btn-outline-primary btn-sm py-2 px-3">
-                <i class="bi bi-qr-code-scan me-1"></i>Scan Attendance
-            </a>
-            <a href="/edu/student/join-classroom.php" class="btn btn-outline-secondary btn-sm py-2 px-3">
-                <i class="bi bi-box-arrow-in-right me-1"></i>Join Classroom
-            </a>
-            <a href="/edu/student/mentor.php" class="btn btn-outline-success btn-sm py-2 px-3">
-                <i class="bi bi-person-heart me-1"></i>Mentor &amp; Mentee
-            </a>
+        <div class="row g-2 w-100 flex-lg-nowrap justify-content-lg-end" style="max-width: 100%;">
+            <div class="col-6 col-sm-auto">
+                <a href="/edu/student/performance.php" class="btn btn-primary btn-sm w-100 py-2 px-3 shadow-sm text-decoration-none">
+                    <i class="bi bi-speedometer2 me-1"></i>Performance
+                </a>
+            </div>
+            <div class="col-6 col-sm-auto">
+                <a href="/edu/student/scan-attendance.php" class="btn btn-outline-primary btn-sm w-100 py-2 px-3 text-decoration-none">
+                    <i class="bi bi-qr-code-scan me-1"></i>Scan QR
+                </a>
+            </div>
+            <div class="col-6 col-sm-auto">
+                <a href="/edu/student/join-classroom.php" class="btn btn-outline-secondary btn-sm w-100 py-2 px-3 text-decoration-none">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Join Class
+                </a>
+            </div>
+            <div class="col-6 col-sm-auto">
+                <a href="/edu/student/mentor.php" class="btn btn-outline-success btn-sm w-100 py-2 px-3 text-decoration-none">
+                    <i class="bi bi-person-heart me-1"></i>Mentor
+                </a>
+            </div>
         </div>
     </div>
 </div>

@@ -1,6 +1,7 @@
 # EduSync Desktop – Electron
 
 Wraps the existing EduSync PHP website in a Windows/Linux desktop window.
+Live classrooms use native desktop fullscreen, including when the server is reached over HTTP.
 
 Website: `http://10.61.92.80/edu`
 

@@ -413,31 +413,16 @@ async function confirmAndEnterClassroom() {
     confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Entering Live Classroom...';
 
     // Request fullscreen from user click gesture where supported
-    let fsActive = false;
-    if (cap.fullscreenSupported) {
-        try {
-            fsActive = await ClassroomActivityMonitor.requestElementFullscreen(document.documentElement);
-        } catch (e) {
-            fsActive = false;
-        }
+    const fsActive = await enterClassroomFullscreen(cap);
+    if (cap.fullscreenSupported && !fsActive) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '<i class="bi bi-fullscreen me-2"></i>Confirm &amp; Enter Live Classroom';
+        return;
     }
 
     try {
         // First 3 entries proceed directly without staff approval
-        const res = await fetch('/edu/api/classroom/join.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': validatedSessionMeta.csrf_token || JOIN_CSRF_TOKEN
-            },
-            body: JSON.stringify({
-                code: validatedSessionMeta.enteredCode,
-                device_type: cap.deviceType,
-                browser_name: cap.browserName,
-                fullscreen_supported: cap.fullscreenSupported,
-                fullscreen_active: fsActive
-            })
-        }).then(r => r.json());
+        const res = await fetchClassroomJoin(cap, fsActive);
 
         if (res.success && res.data && res.data.session_id) {
             try {
@@ -460,6 +445,48 @@ async function confirmAndEnterClassroom() {
         EduSync.toast('Connection error: ' + err.message, 'danger');
         confirmBtn.disabled = false;
         confirmBtn.innerHTML = '<i class="bi bi-fullscreen me-2"></i>Confirm &amp; Enter Live Classroom';
+    }
+}
+
+async function enterClassroomFullscreen(cap) {
+    if (!cap.fullscreenSupported) return false;
+    try {
+        const active = await ClassroomActivityMonitor.requestElementFullscreen(document.documentElement);
+        if (active || ClassroomActivityMonitor.isCurrentlyFullscreen()) return true;
+    } catch (err) {
+        console.warn('Fullscreen request failed:', err);
+    }
+    EduSync.toast('Fullscreen could not be activated. Please try again.', 'danger');
+    return false;
+}
+
+async function fetchClassroomJoin(cap, fullscreenActive) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    try {
+        const response = await fetch('/edu/api/classroom/join.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': validatedSessionMeta.csrf_token || JOIN_CSRF_TOKEN
+            },
+            body: JSON.stringify({
+                code: validatedSessionMeta.enteredCode,
+                device_type: cap.deviceType,
+                browser_name: cap.browserName,
+                fullscreen_supported: cap.fullscreenSupported,
+                fullscreen_active: fullscreenActive
+            }),
+            signal: controller.signal
+        });
+        return await response.json();
+    } catch (err) {
+        if (err.name === 'AbortError') {
+            throw new Error('The classroom server did not respond within 15 seconds. Check your connection and try again.');
+        }
+        throw err;
+    } finally {
+        clearTimeout(timeoutId);
     }
 }
 
@@ -498,30 +525,17 @@ async function enterApprovedClassroom() {
     }
     const cap = ClassroomActivityMonitor.detectCapabilities();
 
-    let fsActive = false;
-    if (cap.fullscreenSupported) {
-        try {
-            fsActive = await ClassroomActivityMonitor.requestElementFullscreen(document.documentElement);
-        } catch (e) {
-            fsActive = false;
+    const fsActive = await enterClassroomFullscreen(cap);
+    if (cap.fullscreenSupported && !fsActive) {
+        if (enterBtn) {
+            enterBtn.disabled = false;
+            enterBtn.innerHTML = '<i class="bi bi-fullscreen me-2"></i>Enter Fullscreen Live Classroom';
         }
+        return;
     }
 
     try {
-        const res = await fetch('/edu/api/classroom/join.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': validatedSessionMeta.csrf_token || JOIN_CSRF_TOKEN
-            },
-            body: JSON.stringify({
-                code: validatedSessionMeta.enteredCode,
-                device_type: cap.deviceType,
-                browser_name: cap.browserName,
-                fullscreen_supported: cap.fullscreenSupported,
-                fullscreen_active: fsActive
-            })
-        }).then(r => r.json());
+        const res = await fetchClassroomJoin(cap, fsActive);
 
         if (res.success && res.data && res.data.session_id) {
             try {

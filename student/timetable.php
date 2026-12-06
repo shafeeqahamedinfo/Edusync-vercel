@@ -98,6 +98,7 @@ $livePresentation = $actPresStmt->fetch();
 }
 .student-grid-table {
     width: 100%;
+    min-width: 1050px;
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;

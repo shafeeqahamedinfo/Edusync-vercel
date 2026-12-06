@@ -19,6 +19,18 @@ img, svg, video, canvas {
     height: auto;
 }
 
+/* Weekly Timetable Matrix Grids: prevent column squishing & card overlap on mobile/tablet */
+.fac-grid-table,
+.student-grid-table,
+.tt-grid-table {
+    min-width: 980px;
+}
+
+.tt-grid-wrapper .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 /* Visible Keyboard Focus */
 :focus-visible {
     outline: 2px solid var(--primary);

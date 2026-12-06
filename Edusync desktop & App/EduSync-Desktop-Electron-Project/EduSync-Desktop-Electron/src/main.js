@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, session, dialog } = require("electron");
+const { app, BrowserWindow, shell, session, dialog, ipcMain } = require("electron");
 
 const START_URL = "http://10.61.92.80/edu";
 const ALLOWED_ORIGIN = "http://10.61.92.80";
@@ -7,6 +7,15 @@ let win;
 function isEduSyncUrl(raw) {
   try { return new URL(raw).origin === ALLOWED_ORIGIN; }
   catch { return false; }
+}
+
+function isTrustedFullscreenRequest(event) {
+  return !!(
+    win &&
+    event.sender === win.webContents &&
+    event.senderFrame === event.sender.mainFrame &&
+    isEduSyncUrl(event.senderFrame.url)
+  );
 }
 
 function createWindow() {
@@ -23,6 +32,13 @@ function createWindow() {
     }
   });
 
+  const notifyFullscreenChange = () => {
+    if (win && !win.isDestroyed()) {
+      win.webContents.send("edusync:fullscreen-changed", win.isFullScreen());
+    }
+  };
+  win.on("enter-full-screen", notifyFullscreenChange);
+  win.on("leave-full-screen", notifyFullscreenChange);
   win.once("ready-to-show", () => win.show());
 
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -57,6 +73,15 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  ipcMain.on("edusync:fullscreen-state", (event) => {
+    event.returnValue = isTrustedFullscreenRequest(event) && win.isFullScreen();
+  });
+  ipcMain.handle("edusync:set-fullscreen", (event, enabled) => {
+    if (!isTrustedFullscreenRequest(event) || !win || win.isDestroyed()) return false;
+    win.setFullScreen(Boolean(enabled));
+    return true;
+  });
+
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
     const origin = details.requestingUrl || webContents.getURL();
     callback(permission === "geolocation" && isEduSyncUrl(origin));
