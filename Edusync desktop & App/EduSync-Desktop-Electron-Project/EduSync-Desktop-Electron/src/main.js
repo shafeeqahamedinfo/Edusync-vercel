@@ -1,0 +1,72 @@
+const { app, BrowserWindow, shell, session, dialog } = require("electron");
+
+const START_URL = "http://10.61.92.80/edu";
+const ALLOWED_ORIGIN = "http://10.61.92.80";
+let win;
+
+function isEduSyncUrl(raw) {
+  try { return new URL(raw).origin === ALLOWED_ORIGIN; }
+  catch { return false; }
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1366, height: 900, minWidth: 900, minHeight: 650,
+    show: false, autoHideMenuBar: true, title: "EduSync",
+    backgroundColor: "#f4f6f9",
+    webPreferences: {
+      preload: require("path").join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true
+    }
+  });
+
+  win.once("ready-to-show", () => win.show());
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isEduSyncUrl(url)) return { action: "allow" };
+    shell.openExternal(url);
+    return { action: "deny" };
+  });
+
+  win.webContents.on("will-navigate", (event, url) => {
+    if (!isEduSyncUrl(url)) {
+      event.preventDefault();
+      shell.openExternal(url);
+    }
+  });
+
+  win.webContents.on("did-fail-load", (_e, code, description, url, mainFrame) => {
+    if (mainFrame && isEduSyncUrl(url) && win && !win.isDestroyed()) {
+      dialog.showMessageBox(win, {
+        type: "warning",
+        title: "EduSync connection problem",
+        message: "Unable to connect to the EduSync server.",
+        detail: `Check your Wi-Fi/VPN, server status and firewall.\\n\\n${url}\\n${description} (${code})`,
+        buttons: ["Retry", "Close"]
+      }).then(({ response }) => {
+        if (response === 0 && win && !win.isDestroyed()) win.loadURL(START_URL);
+      });
+    }
+  });
+
+  win.loadURL(START_URL);
+  win.on("closed", () => { win = null; });
+}
+
+app.whenReady().then(() => {
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
+    const origin = details.requestingUrl || webContents.getURL();
+    callback(permission === "geolocation" && isEduSyncUrl(origin));
+  });
+  createWindow();
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});
