@@ -71,15 +71,28 @@ function getCurrentUser(): ?array {
 }
 
 /**
+ * Determine whether the current request expects a JSON API response
+ */
+function isApiRequest(): bool {
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    if ($script !== '' && strpos($script, '/api/') !== false && basename($script) !== 'index.php') {
+        return true;
+    }
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    if (strpos($uri, '/api/') !== false && strpos($uri, '/api/index.php') === false) {
+        return true;
+    }
+    $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+    return strpos($accept, 'application/json') !== false && strpos($accept, 'text/html') === false;
+}
+
+/**
  * Require user authentication. Redirects to login or yields 401 JSON.
  */
 function requireAuth(): array {
     $user = getCurrentUser();
     if (!$user) {
-        $isApi = (strpos($_SERVER['REQUEST_URI'] ?? '', '/api/') !== false) || 
-                 (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
-
-        if ($isApi) {
+        if (isApiRequest()) {
             jsonResponse(false, 'Unauthorized. Please log in to continue.', [], 401);
         } else {
             $currentUrl = urlencode($_SERVER['REQUEST_URI'] ?? '');

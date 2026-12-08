@@ -12,10 +12,7 @@ function requireRole(string $expectedRole): array {
     $user = requireAuth();
 
     if (strcasecmp($user['role_name'], $expectedRole) !== 0) {
-        $isApi = (strpos($_SERVER['REQUEST_URI'] ?? '', '/api/') !== false) || 
-                 (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
-
-        if ($isApi) {
+        if (isApiRequest()) {
             jsonResponse(false, "Forbidden. This resource requires {$expectedRole} privileges.", [], 403);
         } else {
             // Redirect to appropriate dashboard based on their real role
@@ -48,8 +45,7 @@ function requireAnyRole(array $allowedRoles): array {
     }
 
     if (!$matched) {
-        $isApi = (strpos($_SERVER['REQUEST_URI'] ?? '', '/api/') !== false);
-        if ($isApi) {
+        if (isApiRequest()) {
             jsonResponse(false, 'Forbidden. Insufficient permissions.', [], 403);
         } else {
             $rolePath = strtolower($user['role_name']);
@@ -89,9 +85,7 @@ function canManageTimetable(array $user): bool {
 function requireTimetableManagePermission(): array {
     $user = requireAuth();
     if (!canManageTimetable($user)) {
-        $isApi = (strpos($_SERVER['REQUEST_URI'] ?? '', '/api/') !== false) || 
-                 (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
-        if ($isApi) {
+        if (isApiRequest()) {
             jsonResponse(false, 'Forbidden. Timetable management requires Admin or authorized staff privileges.', [], 403);
         } else {
             $rolePath = strtolower($user['role_name']);

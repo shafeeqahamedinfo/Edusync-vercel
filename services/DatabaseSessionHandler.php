@@ -103,7 +103,12 @@ function registerVercelDatabaseSessionHandler(): void
     if ($registered || session_status() !== PHP_SESSION_NONE) {
         return;
     }
-    $isServerless = getenv('VERCEL') || getenv('VERCEL_ENV') || getenv('USE_DB_SESSIONS');
+    $isServerless = getenv('VERCEL')
+        || getenv('VERCEL_ENV')
+        || getenv('USE_DB_SESSIONS')
+        || !empty($_SERVER['VERCEL'])
+        || !empty($_ENV['VERCEL'])
+        || is_dir('/var/task');
     if (!$isServerless) {
         return;
     }
