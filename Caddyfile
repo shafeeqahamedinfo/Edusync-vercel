@@ -1,0 +1,28 @@
+{
+    auto_https off
+    frankenphp
+}
+
+:80 {
+    root * /app
+    encode zstd gzip
+
+    # Strip /edu prefix so all existing /edu/* routes, assets, and APIs work seamlessly at root on Vercel
+    uri strip_prefix /edu
+
+    # Block direct public access to sensitive internal directories and files
+    @forbidden {
+        path /config/* /database/* /middleware/* /services/* /storage/* /scripts/* /tests/* /cron/* /docker/*
+        path /.env* /.git* /Dockerfile /Caddyfile /*.sql /*.md
+    }
+    respond @forbidden 403
+
+    # Persistent upload fallback: if an uploaded file isn't on container disk, serve from Railway MySQL StorageService
+    @missing_upload {
+        path /uploads/*
+        not file
+    }
+    rewrite @missing_upload /api/storage/serve.php?key={path}
+
+    php_server
+}

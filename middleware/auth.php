@@ -3,11 +3,35 @@
  * EduSync Authentication Middleware
  */
 
+require_once __DIR__ . '/../config/database.php';
+
 if (session_status() === PHP_SESSION_NONE) {
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+
+    $useDbSession = (envVal('SESSION_DRIVER') === 'db') || (envVal('VERCEL') !== null);
+    if ($useDbSession && php_sapi_name() !== 'cli') {
+        try {
+            require_once __DIR__ . '/../services/DbSessionHandler.php';
+            $handler = new DbSessionHandler(getDBConnection());
+            session_set_save_handler($handler, true);
+        } catch (Throwable $e) {
+            error_log('[EduSync Session Init] ' . $e->getMessage());
+        }
+    }
+
     session_start();
 }
 
-require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/role.php';
 
 /**

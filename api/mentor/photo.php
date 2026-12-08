@@ -4,6 +4,7 @@
  * Streams private meeting photographs only to authorized Mentor, HOD/Admin, or authorized Student.
  */
 require_once __DIR__ . '/../../middleware/auth.php';
+require_once __DIR__ . '/../../services/StorageService.php';
 
 $user = requireAuth();
 $photoId = (int)($_GET['id'] ?? 0);
@@ -48,15 +49,16 @@ if (!$authorized) {
 }
 
 $filePath = __DIR__ . '/../../storage/mentor_photos/' . basename($photo['image_path']);
-if (!is_file($filePath)) {
+$stored = StorageService::getFile('mentor_photos/' . basename($photo['image_path']), $filePath);
+if (!$stored) {
     http_response_code(404);
     exit('File missing');
 }
 
 header('Content-Type: ' . $photo['mime_type']);
-header('Content-Length: ' . filesize($filePath));
+header('Content-Length: ' . $stored['file_size']);
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: private, max-age=3600');
 header('Content-Disposition: inline; filename="' . rawurlencode($photo['original_filename']) . '"');
-readfile($filePath);
+echo $stored['content'];
 exit;

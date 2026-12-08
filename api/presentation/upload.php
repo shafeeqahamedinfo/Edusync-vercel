@@ -4,6 +4,7 @@
  */
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/role.php';
+require_once __DIR__ . '/../../services/StorageService.php';
 
 $user = requireRole('Faculty');
 $facultyId = (int)($user['faculty_id'] ?? 0);
@@ -68,8 +69,9 @@ if ($uploadedFile && $uploadedFile['error'] === UPLOAD_ERR_OK) {
 
     $safeName = 'pres_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
     $target = $uploadDir . $safeName;
+    $mime = $uploadedFile['type'] ?: ('application/' . $ext);
 
-    if (move_uploaded_file($uploadedFile['tmp_name'], $target)) {
+    if (StorageService::saveUploadedFile($uploadedFile['tmp_name'], 'uploads/presentations/' . $safeName, $target, $origName, $mime, (int)$uploadedFile['size'])) {
         $filePath = 'uploads/presentations/' . $safeName;
         $fileName = $origName;
         $fileType = substr($uploadedFile['type'] ?: ('application/' . $ext), 0, 150);

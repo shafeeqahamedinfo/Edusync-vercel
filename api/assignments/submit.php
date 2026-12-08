@@ -4,6 +4,7 @@
  */
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/role.php';
+require_once __DIR__ . '/../../services/StorageService.php';
 
 $user = requireRole('Student');
 $studentId = (int)($user['student_id'] ?? 0);
@@ -32,7 +33,8 @@ if (!empty($_FILES['submission_file']['name']) && $_FILES['submission_file']['er
     if (!is_dir($dir)) mkdir($dir, 0777, true);
     $ext = pathinfo($_FILES['submission_file']['name'], PATHINFO_EXTENSION);
     $safeName = 'subm_' . $studentId . '_' . time() . '.' . $ext;
-    if (move_uploaded_file($_FILES['submission_file']['tmp_name'], $dir . $safeName)) {
+    $mime = $_FILES['submission_file']['type'] ?: 'application/octet-stream';
+    if (StorageService::saveUploadedFile($_FILES['submission_file']['tmp_name'], 'uploads/submissions/' . $safeName, $dir . $safeName, $_FILES['submission_file']['name'], $mime, (int)$_FILES['submission_file']['size'])) {
         $filePath = 'uploads/submissions/' . $safeName;
     }
 }

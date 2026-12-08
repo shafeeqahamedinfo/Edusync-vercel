@@ -4,6 +4,7 @@
  */
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/role.php';
+require_once __DIR__ . '/../../services/StorageService.php';
 
 $user = requireRole('Faculty');
 $facultyId = (int)($user['faculty_id'] ?? 0);
@@ -37,8 +38,9 @@ if (!in_array($ext, $allowed)) {
 
 $safeName = 'mat_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
 $target = $dir . $safeName;
+$mimeType = $uploadedFile['type'] ?: 'application/octet-stream';
 
-if (move_uploaded_file($uploadedFile['tmp_name'], $target)) {
+if (StorageService::saveUploadedFile($uploadedFile['tmp_name'], 'uploads/materials/' . $safeName, $target, $origName, $mimeType, (int)$uploadedFile['size'])) {
     $filePath = 'uploads/materials/' . $safeName;
     $fileSize = (int)$uploadedFile['size'];
 

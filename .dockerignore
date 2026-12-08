@@ -1,0 +1,20 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+Edusync desktop & App
+node_modules
+**/node_modules
+**/build
+**/dist
+**/release
+**/.gradle
+uploads/*
+!uploads/.htaccess
+storage/mentor_photos/*
+!storage/mentor_photos/.htaccess
+*.log
+*.tmp
+Thumbs.db
+.DS_Store

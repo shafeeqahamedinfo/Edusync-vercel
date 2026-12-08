@@ -4,6 +4,7 @@
  * Enforces mentor ownership, CSRF, real image MIME/extension checks, 5MB limit, and audit logging.
  */
 require_once __DIR__ . '/../../middleware/role.php';
+require_once __DIR__ . '/../../services/StorageService.php';
 
 const MENTOR_PHOTO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB per image
 const MENTOR_PHOTO_MAX_COUNT = 10;
@@ -128,7 +129,7 @@ function processUploadedPhotos(PDO $db, array $meeting, int $userId, int $existi
         $newFilename = sprintf('m_%d_%s.%s', (int)$meeting['id'], bin2hex(random_bytes(8)), $safeExt);
         $destPath = MENTOR_PHOTO_DIR . DIRECTORY_SEPARATOR . $newFilename;
 
-        if (!move_uploaded_file($tmpPath, $destPath)) {
+        if (!StorageService::saveUploadedFile($tmpPath, 'mentor_photos/' . $newFilename, $destPath, (string)$origName, $realMime, $size)) {
             throw new RuntimeException("Failed to store {$origName} securely on server.");
         }
 

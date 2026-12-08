@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 require_once __DIR__ . '/../../services/ClassroomService.php';
+require_once __DIR__ . '/../../services/StorageService.php';
 require_once __DIR__ . '/../../services/ClassroomMonitorService.php';
 
 $user = requireAuth();
@@ -70,8 +71,9 @@ if ($method === 'GET') {
 
             $fileName = 'res_' . $sessionId . '_' . time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '', basename($file['name']));
             $targetPath = $uploadDir . $fileName;
+            $mime = $file['type'] ?: 'application/octet-stream';
 
-            if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+            if (!StorageService::saveUploadedFile($file['tmp_name'], 'uploads/classroom_resources/' . $fileName, $targetPath, $file['name'], $mime, (int)$file['size'])) {
                 throw new Exception('Failed to save uploaded file.');
             }
 
