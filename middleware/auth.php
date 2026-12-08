@@ -83,7 +83,14 @@ function requireAuth(): array {
             jsonResponse(false, 'Unauthorized. Please log in to continue.', [], 401);
         } else {
             $currentUrl = urlencode($_SERVER['REQUEST_URI'] ?? '');
-            header("Location: /edu/login.php?redirect={$currentUrl}");
+            $loginUrl = "/edu/login.php?redirect={$currentUrl}";
+            if (headers_sent()) {
+                $safeUrl = htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8');
+                echo "<script>window.location.replace(" . json_encode($loginUrl) . ");</script>";
+                echo "<noscript><meta http-equiv=\"refresh\" content=\"0;url={$safeUrl}\"></noscript>";
+                exit;
+            }
+            header("Location: {$loginUrl}");
             exit;
         }
     }

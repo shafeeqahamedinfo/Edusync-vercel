@@ -95,7 +95,12 @@ function requireTimetableManagePermission(): array {
             jsonResponse(false, 'Forbidden. Timetable management requires Admin or authorized staff privileges.', [], 403);
         } else {
             $rolePath = strtolower($user['role_name']);
-            header("Location: /edu/{$rolePath}/timetable.php?error=unauthorized_management");
+            $redirectUrl = "/edu/{$rolePath}/timetable.php?error=unauthorized_management";
+            if (headers_sent()) {
+                echo "<script>window.location.replace(" . json_encode($redirectUrl) . ");</script>";
+                exit;
+            }
+            header("Location: {$redirectUrl}");
             exit;
         }
     }

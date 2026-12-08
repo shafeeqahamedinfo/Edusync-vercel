@@ -81,5 +81,9 @@ $_SERVER['SCRIPT_FILENAME'] = $resolved;
 $_SERVER['SCRIPT_NAME'] = '/edu' . $resolvedRel;
 $_SERVER['PHP_SELF'] = '/edu' . $resolvedRel;
 
+if (ob_get_level() === 0) {
+    ob_start();
+}
+
 chdir(dirname($resolved));
 require $resolved;
