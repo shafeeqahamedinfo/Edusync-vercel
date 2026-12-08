@@ -85,5 +85,14 @@ if (ob_get_level() === 0) {
     ob_start();
 }
 
+// Persist PHP sessions in MySQL on Vercel serverless containers
+$sessionHandlerFile = $projectRoot . DIRECTORY_SEPARATOR . 'services' . DIRECTORY_SEPARATOR . 'DatabaseSessionHandler.php';
+if (is_file($sessionHandlerFile)) {
+    require_once $sessionHandlerFile;
+    if (function_exists('registerVercelDatabaseSessionHandler')) {
+        registerVercelDatabaseSessionHandler();
+    }
+}
+
 chdir(dirname($resolved));
 require $resolved;
