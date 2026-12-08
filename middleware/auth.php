@@ -90,6 +90,9 @@ function requireAuth(): array {
                 echo "<noscript><meta http-equiv=\"refresh\" content=\"0;url={$safeUrl}\"></noscript>";
                 exit;
             }
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
             header("Location: {$loginUrl}");
             exit;
         }
