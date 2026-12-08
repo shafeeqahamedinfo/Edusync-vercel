@@ -4,7 +4,6 @@
  */
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/role.php';
-require_once __DIR__ . '/../../services/StorageService.php';
 
 $user = requireRole('Student');
 $studentId = (int)($user['student_id'] ?? 0);
@@ -30,16 +29,12 @@ if (!$assignment) {
 $filePath = null;
 if (!empty($_FILES['submission_file']['name']) && $_FILES['submission_file']['error'] === UPLOAD_ERR_OK) {
     $dir = __DIR__ . '/../../uploads/submissions/';
-    $ext = strtolower(pathinfo($_FILES['submission_file']['name'], PATHINFO_EXTENSION));
+    if (!is_dir($dir)) mkdir($dir, 0777, true);
+    $ext = pathinfo($_FILES['submission_file']['name'], PATHINFO_EXTENSION);
     $safeName = 'subm_' . $studentId . '_' . time() . '.' . $ext;
-    $relKey = 'uploads/submissions/' . $safeName;
-    $filePath = StorageService::storeUploadedFile(
-        $_FILES['submission_file']['tmp_name'],
-        $relKey,
-        $dir . $safeName,
-        $_FILES['submission_file']['type'] ?: 'application/octet-stream',
-        (int)$_FILES['submission_file']['size']
-    );
+    if (move_uploaded_file($_FILES['submission_file']['tmp_name'], $dir . $safeName)) {
+        $filePath = 'uploads/submissions/' . $safeName;
+    }
 }
 
 try {

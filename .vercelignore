@@ -1,9 +1,0 @@
-Edusync desktop & App/
-.git/
-tests/
-scripts/
-uploads/
-storage/mentor_photos/
-*.exe
-*.apk
-node_modules/

@@ -5,7 +5,6 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/role.php';
 require_once __DIR__ . '/../../services/NotificationService.php';
-require_once __DIR__ . '/../../services/StorageService.php';
 
 $user = requireRole('Faculty');
 $facultyId = (int)($user['faculty_id'] ?? 0);
@@ -24,16 +23,12 @@ if (empty($title) || !$subjectId || !$sectionId || empty($deadline)) {
 $attachmentPath = null;
 if (!empty($_FILES['attachment']['name']) && $_FILES['attachment']['error'] === UPLOAD_ERR_OK) {
     $dir = __DIR__ . '/../../uploads/assignments/';
-    $ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
+    if (!is_dir($dir)) mkdir($dir, 0777, true);
+    $ext = pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION);
     $safeName = 'asgn_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-    $relKey = 'uploads/assignments/' . $safeName;
-    $attachmentPath = StorageService::storeUploadedFile(
-        $_FILES['attachment']['tmp_name'],
-        $relKey,
-        $dir . $safeName,
-        $_FILES['attachment']['type'] ?: 'application/octet-stream',
-        (int)$_FILES['attachment']['size']
-    );
+    if (move_uploaded_file($_FILES['attachment']['tmp_name'], $dir . $safeName)) {
+        $attachmentPath = 'uploads/assignments/' . $safeName;
+    }
 }
 
 try {

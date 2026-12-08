@@ -128,8 +128,9 @@ function processUploadedPhotos(PDO $db, array $meeting, int $userId, int $existi
         $newFilename = sprintf('m_%d_%s.%s', (int)$meeting['id'], bin2hex(random_bytes(8)), $safeExt);
         $destPath = MENTOR_PHOTO_DIR . DIRECTORY_SEPARATOR . $newFilename;
 
-        require_once __DIR__ . '/../../services/StorageService.php';
-        StorageService::storeUploadedFile($tmpPath, 'mentor_photos/' . $newFilename, $destPath, $realMime, $size);
+        if (!move_uploaded_file($tmpPath, $destPath)) {
+            throw new RuntimeException("Failed to store {$origName} securely on server.");
+        }
 
         $locationLabel = trim((string)($_POST['meeting_location'] ?? $meeting['meeting_location'] ?? ''));
         if ($locationLabel === '') {

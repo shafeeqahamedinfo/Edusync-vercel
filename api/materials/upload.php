@@ -4,7 +4,6 @@
  */
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/role.php';
-require_once __DIR__ . '/../../services/StorageService.php';
 
 $user = requireRole('Faculty');
 $facultyId = (int)($user['faculty_id'] ?? 0);
@@ -38,22 +37,24 @@ if (!in_array($ext, $allowed)) {
 
 $safeName = 'mat_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
 $target = $dir . $safeName;
-$filePath = 'uploads/materials/' . $safeName;
-$mimeType = $uploadedFile['type'] ?: 'application/octet-stream';
-$fileSize = (int)$uploadedFile['size'];
 
-try {
-    StorageService::storeUploadedFile($uploadedFile['tmp_name'], $filePath, $target, $mimeType, $fileSize);
+if (move_uploaded_file($uploadedFile['tmp_name'], $target)) {
+    $filePath = 'uploads/materials/' . $safeName;
+    $fileSize = (int)$uploadedFile['size'];
 
-    $db = getDBConnection();
-    $stmt = $db->prepare("INSERT INTO study_materials 
-        (faculty_id, department_id, semester_id, subject_id, unit_number, title, description, file_path, file_type, file_size, uploaded_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-    $stmt->execute([$facultyId, $departmentId, $semesterId, $subjectId, $unitNumber, $title, $description, $filePath, $ext, $fileSize]);
+    try {
+        $db = getDBConnection();
+        $stmt = $db->prepare("INSERT INTO study_materials 
+            (faculty_id, department_id, semester_id, subject_id, unit_number, title, description, file_path, file_type, file_size, uploaded_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+        $stmt->execute([$facultyId, $departmentId, $semesterId, $subjectId, $unitNumber, $title, $description, $filePath, $ext, $fileSize]);
 
-    logAudit($user['id'], 'UPLOAD_MATERIAL', 'study_materials', (int)$db->lastInsertId(), "Uploaded study material: $title");
+        logAudit($user['id'], 'UPLOAD_MATERIAL', 'study_materials', (int)$db->lastInsertId(), "Uploaded study material: $title");
 
-    jsonResponse(true, 'Study material uploaded successfully.');
-} catch (Exception $e) {
-    jsonResponse(false, $e->getMessage(), [], 500);
+        jsonResponse(true, 'Study material uploaded successfully.');
+    } catch (Exception $e) {
+        jsonResponse(false, $e->getMessage(), [], 500);
+    }
+} else {
+    jsonResponse(false, 'Failed to store uploaded material file.', [], 500);
 }
