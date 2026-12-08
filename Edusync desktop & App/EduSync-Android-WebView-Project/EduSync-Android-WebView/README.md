@@ -5,7 +5,7 @@ Android Studio project that wraps the existing EduSync PHP website in a native A
 - Application ID: `com.edusync.app`
 - Language: Kotlin
 - Minimum Android: API 24 (Android 7.0)
-- Start URL: `http://10.61.92.80/edu`
+- Start URL: `http://192.168.137.202/edu/`
 
 ## Open and build
 
@@ -15,7 +15,7 @@ Android Studio project that wraps the existing EduSync PHP website in a native A
 4. Allow Gradle sync to finish. Use JDK 17 if Android Studio asks.
 5. Start the PHP/web server hosting EduSync.
 6. Connect the Android phone and server computer to the same Wi-Fi/LAN.
-7. On the phone, open a browser and test `http://10.61.92.80/edu`.
+7. On the phone, open a browser and test `http://192.168.137.202/edu/`.
 8. Run the app from Android Studio, or choose **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 9. The debug APK is normally at `app/build/outputs/apk/debug/app-debug.apk`.
 
@@ -29,7 +29,7 @@ Android Studio project that wraps the existing EduSync PHP website in a native A
 
 ## Important network notes
 
-- `10.61.92.80` is a private LAN address. The phone must be on a network that can reach that address, and the web server must be running.
+- `192.168.137.202` is a private LAN address. The phone must be on a network that can reach that address, and the web server must be running.
 - This project enables cleartext HTTP because the supplied URL uses HTTP. HTTP is not encrypted. Use HTTPS with a valid certificate before using real student credentials or deploying outside a trusted test network.
 - If the server IP changes, update `START_URL` and `ALLOWED_HOST` in `MainActivity.kt`.
 - The server/firewall must allow inbound connections to the web server port.

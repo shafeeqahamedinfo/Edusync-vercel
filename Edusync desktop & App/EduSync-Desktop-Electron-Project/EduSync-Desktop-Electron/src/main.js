@@ -1,7 +1,7 @@
 const { app, BrowserWindow, shell, session, dialog, ipcMain } = require("electron");
 
-const START_URL = "http://10.61.92.80/edu";
-const ALLOWED_ORIGIN = "http://10.61.92.80";
+const START_URL = "http://192.168.137.202/edu";
+const ALLOWED_ORIGIN = "http://192.168.137.202";
 let win;
 
 function isEduSyncUrl(raw) {
@@ -60,7 +60,7 @@ function createWindow() {
         type: "warning",
         title: "EduSync connection problem",
         message: "Unable to connect to the EduSync server.",
-        detail: `Check your Wi-Fi/VPN, server status and firewall.\\n\\n${url}\\n${description} (${code})`,
+        detail: `Check your Wi-Fi/VPN, server status and firewall.\n\n${url}\n${description} (${code})`,
         buttons: ["Retry", "Close"]
       }).then(({ response }) => {
         if (response === 0 && win && !win.isDestroyed()) win.loadURL(START_URL);

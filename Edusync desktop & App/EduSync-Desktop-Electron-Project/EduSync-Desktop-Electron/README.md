@@ -3,7 +3,7 @@
 Wraps the existing EduSync PHP website in a Windows/Linux desktop window.
 Live classrooms use native desktop fullscreen, including when the server is reached over HTTP.
 
-Website: `http://10.61.92.80/edu`
+Website: `http://192.168.137.202/edu`
 
 ## Requirements
 - Node.js 20 LTS or newer
@@ -36,7 +36,7 @@ Build each platform on its own OS for the most reliable result. Windows installe
 Edit `START_URL` and `ALLOWED_ORIGIN` in `src/main.js`.
 
 ## Troubleshooting
-The IP `10.61.92.80` is private. The computer must be on a Wi-Fi/LAN or VPN that can reach the PHP server. Test `http://10.61.92.80/edu` in the computer browser first. The PHP server must be running and its firewall must allow connections.
+The desktop app connects to the laptop hosting EduSync at `http://192.168.137.202/edu`. Keep the laptop and client device on the same network, start Apache in XAMPP, and test that address from the client device. If the laptop's Wi-Fi IP changes, update `START_URL` and `ALLOWED_ORIGIN` in `src/main.js` and rebuild. The laptop firewall must allow inbound HTTP (port 80).
 
 ## Security
 The supplied URL uses unencrypted HTTP. Login credentials and session data are not encrypted in transit. Deploy HTTPS with a valid certificate before real student use or distribution outside a trusted test network.

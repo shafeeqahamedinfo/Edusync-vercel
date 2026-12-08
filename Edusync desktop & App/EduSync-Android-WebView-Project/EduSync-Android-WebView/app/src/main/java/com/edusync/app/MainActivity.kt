@@ -222,7 +222,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val START_URL = "http://10.61.92.80/edu"
-        private const val ALLOWED_HOST = "10.61.92.80"
+        private const val START_URL = "http://192.168.137.202/edu/"
+        private const val ALLOWED_HOST = "192.168.137.202"
     }
 }
