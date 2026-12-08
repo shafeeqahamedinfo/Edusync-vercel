@@ -47,16 +47,13 @@ if (!$authorized) {
     exit('Forbidden');
 }
 
+require_once __DIR__ . '/../../services/StorageService.php';
+
+$relKey = 'mentor_photos/' . basename($photo['image_path']);
 $filePath = __DIR__ . '/../../storage/mentor_photos/' . basename($photo['image_path']);
-if (!is_file($filePath)) {
+
+if (!StorageService::streamFile($relKey, $filePath, $photo['mime_type'], 'inline', $photo['original_filename'])) {
     http_response_code(404);
     exit('File missing');
 }
-
-header('Content-Type: ' . $photo['mime_type']);
-header('Content-Length: ' . filesize($filePath));
-header('X-Content-Type-Options: nosniff');
-header('Cache-Control: private, max-age=3600');
-header('Content-Disposition: inline; filename="' . rawurlencode($photo['original_filename']) . '"');
-readfile($filePath);
 exit;

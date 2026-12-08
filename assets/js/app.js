@@ -8,7 +8,6 @@ window.EduSync = {
     api: async function(url, method = 'GET', data = null) {
         const options = {
             method: method,
-            credentials: 'same-origin',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest'
             }

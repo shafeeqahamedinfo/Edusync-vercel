@@ -68,23 +68,27 @@ if ($uploadedFile && $uploadedFile['error'] === UPLOAD_ERR_OK) {
 
     $safeName = 'pres_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
     $target = $uploadDir . $safeName;
+    $filePath = 'uploads/presentations/' . $safeName;
+    $fileName = $origName;
+    $fileType = substr($uploadedFile['type'] ?: ('application/' . $ext), 0, 150);
 
-    if (move_uploaded_file($uploadedFile['tmp_name'], $target)) {
-        $filePath = 'uploads/presentations/' . $safeName;
-        $fileName = $origName;
-        $fileType = substr($uploadedFile['type'] ?: ('application/' . $ext), 0, 150);
-
-        // Auto-detect real page/slide count
-        if ($ext === 'pdf') {
-            $detected = getPdfPageCount($target);
-            if ($detected > 0) $totalSlides = $detected;
-        } elseif ($ext === 'pptx') {
-            $detected = getPptxSlideCount($target);
-            if ($detected > 0) $totalSlides = $detected;
-        }
-    } else {
-        jsonResponse(false, 'Failed to save presentation file.', [], 500);
+    // Auto-detect real page/slide count from temporary upload before moving/uploading
+    if ($ext === 'pdf') {
+        $detected = getPdfPageCount($uploadedFile['tmp_name']);
+        if ($detected > 0) $totalSlides = $detected;
+    } elseif ($ext === 'pptx') {
+        $detected = getPptxSlideCount($uploadedFile['tmp_name']);
+        if ($detected > 0) $totalSlides = $detected;
     }
+
+    require_once __DIR__ . '/../../services/StorageService.php';
+    StorageService::storeUploadedFile(
+        $uploadedFile['tmp_name'],
+        $filePath,
+        $target,
+        $fileType,
+        (int)$uploadedFile['size']
+    );
 } else {
     // Generate an interactive presentation bundle if no physical file was uploaded
     $fileName = 'Interactive_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $title) . '.edupres';

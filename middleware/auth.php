@@ -4,15 +4,9 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../services/DatabaseSessionHandler.php';
+require_once __DIR__ . '/../services/DbSessionHandler.php';
+initEduSyncSession();
 require_once __DIR__ . '/role.php';
-
-if (session_status() === PHP_SESSION_NONE) {
-    if (function_exists('registerVercelDatabaseSessionHandler')) {
-        registerVercelDatabaseSessionHandler();
-    }
-    session_start();
-}
 
 /**
  * Check if the user is logged in
@@ -75,42 +69,19 @@ function getCurrentUser(): ?array {
 }
 
 /**
- * Determine whether the current request expects a JSON API response
- */
-function isApiRequest(): bool {
-    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-    if ($script !== '' && strpos($script, '/api/') !== false && basename($script) !== 'index.php') {
-        return true;
-    }
-    $uri = $_SERVER['REQUEST_URI'] ?? '';
-    if (strpos($uri, '/api/') !== false && strpos($uri, '/api/index.php') === false) {
-        return true;
-    }
-    $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
-    return strpos($accept, 'application/json') !== false && strpos($accept, 'text/html') === false;
-}
-
-/**
  * Require user authentication. Redirects to login or yields 401 JSON.
  */
 function requireAuth(): array {
     $user = getCurrentUser();
     if (!$user) {
-        if (isApiRequest()) {
+        $isApi = (strpos($_SERVER['REQUEST_URI'] ?? '', '/api/') !== false) || 
+                 (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
+
+        if ($isApi) {
             jsonResponse(false, 'Unauthorized. Please log in to continue.', [], 401);
         } else {
             $currentUrl = urlencode($_SERVER['REQUEST_URI'] ?? '');
-            $loginUrl = "/edu/login.php?redirect={$currentUrl}";
-            if (headers_sent()) {
-                $safeUrl = htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8');
-                echo "<script>window.location.replace(" . json_encode($loginUrl) . ");</script>";
-                echo "<noscript><meta http-equiv=\"refresh\" content=\"0;url={$safeUrl}\"></noscript>";
-                exit;
-            }
-            while (ob_get_level() > 0) {
-                ob_end_clean();
-            }
-            header("Location: {$loginUrl}");
+            header("Location: /edu/login.php?redirect={$currentUrl}");
             exit;
         }
     }

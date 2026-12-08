@@ -21,9 +21,10 @@ if (!defined('DB_HOST')) define('DB_HOST', envConfig('DB_HOST', '127.0.0.1'));
 if (!defined('DB_PORT')) define('DB_PORT', envConfig('DB_PORT', '3306'));
 if (!defined('DB_NAME')) define('DB_NAME', envConfig('DB_NAME', 'edusync_db'));
 if (!defined('DB_USER')) define('DB_USER', envConfig('DB_USER', 'root'));
-if (!defined('DB_PASS')) define('DB_PASS', envConfig('DB_PASS', ''));
+if (!defined('DB_PASS')) define('DB_PASS', envConfig('DB_PASSWORD', envConfig('DB_PASS', '')));
 if (!defined('DB_SSL_CA')) define('DB_SSL_CA', envConfig('DB_SSL_CA', ''));
 if (!defined('DB_SSL_VERIFY')) define('DB_SSL_VERIFY', envConfig('DB_SSL_VERIFY', 'true'));
+if (!defined('APP_ENV')) define('APP_ENV', envConfig('APP_ENV', in_array(DB_HOST, ['127.0.0.1', 'localhost', '::1'], true) ? 'local' : 'production'));
 
 // Configure Institution Timezone Consistently (Section 5 Requirement)
 if (!defined('APP_TIMEZONE')) define('APP_TIMEZONE', envConfig('APP_TIMEZONE', 'Asia/Kolkata'));
@@ -43,8 +44,9 @@ function getDBConnection(): PDO {
             PDO::ATTR_EMULATE_PREPARES   => false,
             PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci, time_zone = '" . date('P') . "'"
         ];
-        if (DB_SSL_CA !== '' && defined('PDO::MYSQL_ATTR_SSL_CA')) {
-            $options[PDO::MYSQL_ATTR_SSL_CA] = DB_SSL_CA;
+        $sslCa = DB_SSL_CA === 'system' ? '/etc/ssl/certs/ca-certificates.crt' : DB_SSL_CA;
+        if ($sslCa !== '' && defined('PDO::MYSQL_ATTR_SSL_CA')) {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
             if (strtolower(DB_SSL_VERIFY) === 'false' && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
                 $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
             }
@@ -65,14 +67,18 @@ function getDBConnection(): PDO {
                     $e = $inner;
                 }
             }
+            error_log('EduSync DB connection error: ' . $e->getMessage());
             if (php_sapi_name() === 'cli') {
                 die("Database connection failed: " . $e->getMessage() . "\n");
             } else {
                 http_response_code(500);
                 header('Content-Type: application/json');
+                $publicMsg = (APP_ENV === 'production')
+                    ? 'Database connection unavailable. Please try again later.'
+                    : ('Database connection failed: ' . $e->getMessage());
                 echo json_encode([
                     'success' => false,
-                    'message' => 'Database connection failed: ' . $e->getMessage()
+                    'message' => $publicMsg
                 ]);
                 exit;
             }

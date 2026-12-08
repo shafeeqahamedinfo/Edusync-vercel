@@ -1,30 +1,3 @@
 {
-  "version": 2,
-  "functions": {
-    "api/index.php": {
-      "runtime": "vercel-php@0.7.3",
-      "includeFiles": "**"
-    }
-  },
-  "routes": [
-    {
-      "src": "^/edu/assets/(.*)$",
-      "headers": { "Cache-Control": "public, max-age=604800, immutable" },
-      "dest": "/assets/$1"
-    },
-    {
-      "src": "^/assets/(.*)$",
-      "headers": { "Cache-Control": "public, max-age=604800, immutable" },
-      "continue": true
-    },
-    { "src": "^/edu/manifest\\.json$", "dest": "/manifest.json" },
-    { "src": "^/edu/sw\\.js$", "dest": "/sw.js" },
-    { "src": "^/edu/uploads/(.*)$", "dest": "/uploads/$1" },
-    { "src": "^/edu/storage/mentor_photos/(.*)$", "dest": "/storage/mentor_photos/$1" },
-    { "src": "^/(.*\\.php)$", "dest": "/api/index.php" },
-    { "src": "^/edu/?$", "dest": "/api/index.php" },
-    { "src": "^/$", "dest": "/api/index.php" },
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/api/index.php" }
-  ]
+  "framework": "container"
 }

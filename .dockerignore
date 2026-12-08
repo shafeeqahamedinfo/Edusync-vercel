@@ -1,0 +1,19 @@
+.git/
+.env
+.env.*
+!.env.example
+.vercel/
+.vscode/
+.idea/
+Edusync desktop & App/
+tests/
+scripts/
+node_modules/
+uploads/*
+!uploads/.htaccess
+storage/mentor_photos/*
+!storage/mentor_photos/.htaccess
+*.exe
+*.apk
+*.log
+*.tmp

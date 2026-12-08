@@ -81,22 +81,5 @@ $_SERVER['SCRIPT_FILENAME'] = $resolved;
 $_SERVER['SCRIPT_NAME'] = '/edu' . $resolvedRel;
 $_SERVER['PHP_SELF'] = '/edu' . $resolvedRel;
 
-if (ob_get_level() === 0) {
-    if (extension_loaded('zlib') && !ini_get('zlib.output_compression')) {
-        ob_start('ob_gzhandler');
-    } else {
-        ob_start();
-    }
-}
-
-// Persist PHP sessions in MySQL on Vercel serverless containers
-$sessionHandlerFile = $projectRoot . DIRECTORY_SEPARATOR . 'services' . DIRECTORY_SEPARATOR . 'DatabaseSessionHandler.php';
-if (is_file($sessionHandlerFile)) {
-    require_once $sessionHandlerFile;
-    if (function_exists('registerVercelDatabaseSessionHandler')) {
-        registerVercelDatabaseSessionHandler();
-    }
-}
-
 chdir(dirname($resolved));
 require $resolved;

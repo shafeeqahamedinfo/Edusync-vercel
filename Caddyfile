@@ -1,0 +1,40 @@
+{
+	frankenphp
+	order php_server before file_server
+}
+
+:{$PORT:80} {
+	root * /app
+	encode zstd gzip
+
+	# Security headers
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-X-Powered-By
+	}
+
+	# Strip /edu prefix so all /edu/... links, assets, and APIs work at Vercel root
+	@edu_root path /edu /edu/
+	redir @edu_root / 308
+
+	@edu_prefix path /edu/*
+	uri @edu_prefix strip_prefix /edu
+
+	# Route /uploads/* through authenticated PHP storage gateway (supports local & Vercel Blob)
+	@uploads path /uploads/*
+	rewrite @uploads /api/storage/serve.php?path={uri}
+
+	# Block direct web access to internal directories, config, backups, and dotfiles
+	@blocked {
+		path /config/* /middleware/* /services/* /includes/* /database/* /scripts/* /tests/* /cron/* /storage/* /docker/*
+		path /.env* /.git* /.htaccess /.dockerignore /.vercelignore /Dockerfile* /Caddyfile /vercel.json /README.md /DEPLOYMENT_VERCEL.md
+		path *.sql *.bak *.log
+	}
+	respond @blocked 403
+
+	# Serve static files and execute PHP scripts
+	php_server
+}
