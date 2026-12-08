@@ -3,12 +3,16 @@
  * EduSync Authentication Middleware
  */
 
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../services/DatabaseSessionHandler.php';
+require_once __DIR__ . '/role.php';
+
 if (session_status() === PHP_SESSION_NONE) {
+    if (function_exists('registerVercelDatabaseSessionHandler')) {
+        registerVercelDatabaseSessionHandler();
+    }
     session_start();
 }
-
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/role.php';
 
 /**
  * Check if the user is logged in
