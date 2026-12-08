@@ -7,7 +7,16 @@
     }
   },
   "routes": [
-    { "src": "^/edu/assets/(.*)$", "dest": "/assets/$1" },
+    {
+      "src": "^/edu/assets/(.*)$",
+      "headers": { "Cache-Control": "public, max-age=604800, immutable" },
+      "dest": "/assets/$1"
+    },
+    {
+      "src": "^/assets/(.*)$",
+      "headers": { "Cache-Control": "public, max-age=604800, immutable" },
+      "continue": true
+    },
     { "src": "^/edu/manifest\\.json$", "dest": "/manifest.json" },
     { "src": "^/edu/sw\\.js$", "dest": "/sw.js" },
     { "src": "^/edu/uploads/(.*)$", "dest": "/uploads/$1" },

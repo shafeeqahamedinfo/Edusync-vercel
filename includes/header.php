@@ -49,15 +49,17 @@ $role = $currentUser['role_name'] ?? 'Guest';
     <link rel="stylesheet" href="/edu/assets/css/responsive.css?v=20261206b">
     <link rel="stylesheet" href="/edu/assets/css/timetable-grid.css?v=20261206b">
 
-    <!-- Third Party Core Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <script src="/edu/assets/js/vendor/pdf.min.js"></script>
+    <!-- Third Party Core Libraries (deferred so they never block first paint) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script defer src="/edu/assets/js/vendor/pdf.min.js"></script>
     <script>
-        if (window.pdfjsLib) {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/edu/assets/js/vendor/pdf.worker.min.js';
-        }
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.pdfjsLib) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/edu/assets/js/vendor/pdf.worker.min.js';
+            }
+        });
     </script>
 </head>
 <body>

@@ -82,7 +82,11 @@ $_SERVER['SCRIPT_NAME'] = '/edu' . $resolvedRel;
 $_SERVER['PHP_SELF'] = '/edu' . $resolvedRel;
 
 if (ob_get_level() === 0) {
-    ob_start();
+    if (extension_loaded('zlib') && !ini_get('zlib.output_compression')) {
+        ob_start('ob_gzhandler');
+    } else {
+        ob_start();
+    }
 }
 
 // Persist PHP sessions in MySQL on Vercel serverless containers

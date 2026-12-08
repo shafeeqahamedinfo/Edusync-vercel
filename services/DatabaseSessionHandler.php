@@ -32,12 +32,7 @@ class DatabaseSessionHandler implements SessionHandlerInterface
 
     public function open(string $path, string $name): bool
     {
-        try {
-            $this->ensureTable();
-            return true;
-        } catch (Throwable $e) {
-            return false;
-        }
+        return true;
     }
 
     public function close(): bool
@@ -48,11 +43,16 @@ class DatabaseSessionHandler implements SessionHandlerInterface
     public function read(string $id): string|false
     {
         try {
-            $this->ensureTable();
             $stmt = $this->db->prepare("SELECT `data` FROM `php_sessions` WHERE `id` = ? LIMIT 1");
             $stmt->execute([$id]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row ? (string)$row['data'] : '';
+        } catch (PDOException $e) {
+            if ($e->getCode() === '42S02') {
+                $this->ensureTable();
+                return '';
+            }
+            return '';
         } catch (Throwable $e) {
             return '';
         }
@@ -61,12 +61,25 @@ class DatabaseSessionHandler implements SessionHandlerInterface
     public function write(string $id, string $data): bool
     {
         try {
-            $this->ensureTable();
             $stmt = $this->db->prepare(
                 "INSERT INTO `php_sessions` (`id`, `data`, `updated_at`) VALUES (?, ?, ?)
                  ON DUPLICATE KEY UPDATE `data` = VALUES(`data`), `updated_at` = VALUES(`updated_at`)"
             );
             return $stmt->execute([$id, $data, time()]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '42S02') {
+                try {
+                    $this->ensureTable();
+                    $stmt = $this->db->prepare(
+                        "INSERT INTO `php_sessions` (`id`, `data`, `updated_at`) VALUES (?, ?, ?)
+                         ON DUPLICATE KEY UPDATE `data` = VALUES(`data`), `updated_at` = VALUES(`updated_at`)"
+                    );
+                    return $stmt->execute([$id, $data, time()]);
+                } catch (Throwable $inner) {
+                    return false;
+                }
+            }
+            return false;
         } catch (Throwable $e) {
             return false;
         }
